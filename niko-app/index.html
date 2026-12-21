@@ -3,167 +3,178 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Niko — AI Video App (Prototype)</title>
+<title>Niko</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%2310a37f'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  body { background: #0f1220; color: #eef0ff; min-height: 100vh; display: flex; flex-direction: column; }
-  header { padding: 16px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #262b45; position: sticky; top: 0; background: #0f1220; }
-  .logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg,#7c5cff,#00c2ff); display:flex; align-items:center; justify-content:center; font-size: 22px; font-weight: 800; color:#fff; }
-  header h1 { font-size: 20px; }
-  header p { font-size: 12px; color: #9aa3c7; }
-  main { flex: 1; max-width: 760px; width: 100%; margin: 0 auto; padding: 20px 16px 40px; }
-  .bubble { background: #1a1f38; border: 1px solid #262b45; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; line-height: 1.55; font-size: 15px; }
-  .bubble b { color: #b9a7ff; }
-  label { display:block; font-size: 13px; color:#9aa3c7; margin: 16px 0 6px; }
-  textarea, input, select { width: 100%; background:#141830; border:1px solid #2c3260; color:#eef0ff; border-radius: 12px; padding: 12px; font-size: 15px; outline:none; }
-  textarea:focus, input:focus, select:focus { border-color:#7c5cff; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { padding: 8px 14px; border-radius: 999px; border:1px solid #2c3260; background:#141830; color:#cfd6ff; cursor:pointer; font-size:14px; }
-  .chip.active { background: linear-gradient(135deg,#7c5cff,#00c2ff); color:#fff; border-color: transparent; font-weight:600; }
-  button.cta { margin-top: 22px; width:100%; padding: 15px; border:none; border-radius: 14px; background: linear-gradient(135deg,#7c5cff,#00c2ff); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
-  .note { font-size:12.5px; color:#8b93b8; margin-top:12px; line-height:1.5; }
-  #result { margin-top: 24px; display:none; }
-  .scene { background:#1a1f38; border:1px solid #262b45; border-left:4px solid #7c5cff; border-radius:12px; padding:12px 14px; margin-bottom:10px; font-size:14px; line-height:1.55; }
-  .scene b { color:#7fd8ff; }
-  .summary { background:#14261e; border:1px solid #1f4d38; border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.6; margin-bottom:14px; }
-  #chat { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
-  .msg { max-width:85%; padding:11px 14px; border-radius:16px; font-size:15px; line-height:1.5; white-space:pre-wrap; }
-  .msg.bot { background:#1a1f38; border:1px solid #262b45; align-self:flex-start; border-bottom-left-radius:4px; }
-  .msg.me { background:linear-gradient(135deg,#7c5cff,#00c2ff); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
-  .chatrow { display:flex; gap:8px; }
-  .chatrow input { flex:1; }
-  .chatrow button { padding:0 20px; border:none; border-radius:12px; background:linear-gradient(135deg,#7c5cff,#00c2ff); color:#fff; font-weight:700; cursor:pointer; font-size:15px; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { background:#212121; color:#ececec; min-height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:10px; padding:12px 16px; position:sticky; top:0; background:#212121; z-index:5; }
+  .logo { width:34px; height:34px; border-radius:50%; background:#10a37f; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:19px; flex:none; }
+  header .name { font-size:18px; font-weight:600; }
+  header .sub { font-size:12px; color:#b4b4b4; }
+  header .spacer { flex:1; }
+  .iconbtn { width:36px; height:36px; border-radius:50%; border:none; background:transparent; color:#ececec; font-size:18px; cursor:pointer; }
+  .iconbtn:hover { background:#2f2f2f; }
+  main { flex:1; width:100%; max-width:768px; margin:0 auto; padding:8px 16px 24px; display:flex; flex-direction:column; }
+  #welcome { text-align:center; margin:auto 0; padding:36px 0 20px; }
+  #welcome .biglogo { width:64px; height:64px; border-radius:50%; background:#10a37f; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:36px; margin:0 auto 16px; }
+  #welcome h2 { font-size:28px; font-weight:600; margin-bottom:8px; }
+  #welcome p { color:#b4b4b4; font-size:15px; line-height:1.5; }
+  .suggest { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:22px; }
+  .suggest button { background:transparent; border:1px solid #424242; color:#ececec; border-radius:999px; padding:9px 16px; font-size:14px; cursor:pointer; }
+  .suggest button:hover { background:#2f2f2f; }
+  #chat { display:flex; flex-direction:column; gap:22px; padding:16px 0; }
+  .msg { font-size:16px; line-height:1.65; white-space:pre-wrap; word-break:break-word; }
+  .msg.me { align-self:flex-end; background:#2f2f2f; border-radius:20px; padding:10px 18px; max-width:80%; }
+  .msg.bot { align-self:stretch; display:flex; gap:12px; }
+  .msg.bot .avatar { width:30px; height:30px; border-radius:50%; background:#10a37f; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; flex:none; margin-top:2px; }
+  .scene { background:#2a2a2a; border:1px solid #3a3a3a; border-radius:12px; padding:12px 14px; margin-top:10px; font-size:14px; }
+  .scene b { color:#7fd8c0; }
+  .scene .prompt { color:#b4b4b4; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px; }
+  .chip { padding:7px 14px; border-radius:999px; border:1px solid #424242; background:transparent; color:#d6d6d6; cursor:pointer; font-size:13.5px; }
+  .chip.active { background:#ececec; color:#212121; border-color:#ececec; font-weight:600; }
+  select.chip { appearance:none; }
+  select.chip option { background:#2f2f2f; color:#ececec; }
+  .composerwrap { position:sticky; bottom:0; background:#212121; padding:6px 0 14px; }
+  .composer { display:flex; align-items:flex-end; gap:6px; background:#2f2f2f; border:1px solid #424242; border-radius:26px; padding:8px 8px 8px 18px; }
+  .composer textarea { flex:1; background:transparent; border:none; outline:none; color:#ececec; font-size:16px; resize:none; max-height:140px; padding:6px 0; }
+  .composer textarea::placeholder { color:#9b9b9b; }
+  .send { width:36px; height:36px; border-radius:50%; border:none; background:#ececec; color:#212121; font-size:18px; font-weight:700; cursor:pointer; flex:none; }
+  .plus { width:36px; height:36px; border-radius:50%; border:none; background:transparent; color:#ececec; font-size:22px; cursor:pointer; flex:none; }
+  .plus:hover { background:#424242; }
+  .foot { text-align:center; font-size:12px; color:#8e8e8e; margin-top:10px; line-height:1.5; }
 </style>
 </head>
 <body>
 <header>
   <div class="logo">N</div>
   <div>
-    <h1>Niko</h1>
-    <p>Story do, 3D animated video banao — prototype</p>
+    <div class="name">Niko</div>
+    <div class="sub">AI video chat</div>
   </div>
+  <div class="spacer"></div>
+  <button class="iconbtn" title="Nayi chat" onclick="newChat()">✎</button>
 </header>
 <main>
-  <div id="chat">
-    <div class="msg bot">Namaste! Main Niko hoon. 😊 Mujhse chat karo — apni story batao, ya YouTube link bhej kar bolo kis style me video chahiye. Sirf story ya voice-over tumhara kaam hai, baaki mera.</div>
+  <div id="welcome">
+    <div class="biglogo">N</div>
+    <h2>Main Niko hoon</h2>
+    <p>Apni story batao, main 3D animated video ke scenes bana dunga.<br>Chaaho toh YouTube link bhej kar style bhi bata sakte ho.</p>
+    <div class="suggest">
+      <button onclick="quick(this)">🎬 Ek ladka subah uthte hi takatwar ho jata hai, iski video banao</button>
+      <button onclick="quick(this)">🧸 Bachchon ke liye cartoon story banao</button>
+      <button onclick="quick(this)">👻 Ek darawni horror video banao</button>
+      <button onclick="quick(this)">😂 Ek funny comedy video banao</button>
+    </div>
   </div>
-  <div class="chatrow">
-    <input id="chatInput" placeholder="Yahan likho... jaise: ek ladka takatwar ho jata hai, iski video banao" onkeydown="if(event.key==='Enter')sendChat()">
-    <button onclick="sendChat()">Bhejo</button>
-  </div>
-  <p class="note">Neeche form se bhi story, character, style aur duration chun sakte ho.</p>
+  <div id="chat"></div>
 
-  <label>1. Tumhari story</label>
-  <textarea id="story" rows="4" placeholder="Jaise: Ek ladka subah uthte hi bahut takatwar ho jata hai. Wo bhaari patthar aaram se utha leta hai. Gaon wale hairaan reh jate hain. Phir wo apni takat se sabki madad karta hai."></textarea>
-
-  <label>2. Main character kaisa dikhe?</label>
-  <input id="character" placeholder="Jaise: 10 saal ka ladka, neeli t-shirt, kaale baal">
-
-  <label>3. Video ka style</label>
-  <div class="chips" id="styles">
+  <div class="controls" id="styles">
     <button class="chip active" data-style="3D animated, Pixar-style lighting, expressive characters, smooth camera movement">🎬 3D Animation</button>
     <button class="chip" data-style="colorful 2D cartoon, kids story style, bright colors">🧸 Cartoon</button>
     <button class="chip" data-style="anime style, vibrant colors, dramatic expressions">🌸 Anime</button>
-    <button class="chip" data-style="cinematic film look, dramatic lighting, slow camera moves">🎥 Cinematic</button>
+    <button class="chip" data-style="cinematic film look, dramatic lighting">🎥 Cinematic</button>
     <button class="chip" data-style="dark horror mood, fog, suspenseful lighting">👻 Horror</button>
-    <button class="chip" data-style="funny comedy style, exaggerated expressions, bright daylight">😂 Comedy</button>
+    <button class="chip" data-style="funny comedy style, exaggerated expressions">😂 Comedy</button>
+    <select class="chip" id="duration" title="Video kitni lambi ho">
+      <option value="1" selected>⏱ 1 minute</option>
+      <option value="2">⏱ 2 minute</option>
+      <option value="5">⏱ 5 minute</option>
+      <option value="10">⏱ 10 minute</option>
+      <option value="20">⏱ 20 minute</option>
+    </select>
   </div>
 
-  <label>4. YouTube link (optional — style samajhne ke liye)</label>
-  <input id="yt" placeholder="https://youtube.com/watch?v=...">
-
-  <label>5. Video kitni lambi ho?</label>
-  <select id="duration">
-    <option value="1" selected>1 minute (shuruaat ke liye best)</option>
-    <option value="2">2 minute</option>
-    <option value="5">5 minute</option>
-    <option value="10">10 minute</option>
-    <option value="20">20 minute</option>
-  </select>
-
-  <button class="cta" onclick="makeScenes()">🎬 Scenes banao</button>
-  <p class="note">Ye abhi design prototype hai — story ko scenes me todna aur clip ka hisaab yahin chal raha hai. Asli video banane wala engine (cloud GPU / Gemini API) agle step me connect hoga. Kisi channel/video ki hubahu copy nahi banegi; tumhari original story us style se inspired lagegi.</p>
-
-  <div id="result"></div>
+  <div class="composerwrap">
+    <div class="composer">
+      <button class="plus" title="YouTube link / voice-over jodo (jald aa raha hai)">+</button>
+      <textarea id="input" rows="1" placeholder="Niko ko message karo... apni story likho" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send();}"></textarea>
+      <button class="send" title="Bhejo" onclick="send()">↑</button>
+    </div>
+    <p class="foot">Niko prototype hai — abhi scenes bante hain, asli video engine (Gemini / cloud GPU) connect hone par video banegi. Kisi video ki hubahu copy nahi, style-inspired original video banegi.</p>
+  </div>
 </main>
 <script>
-  let selectedStyle = document.querySelector('.chip.active').dataset.style;
-  document.querySelectorAll('.chip').forEach(chip => {
+  let selectedStyle = document.querySelector('#styles .chip.active').dataset.style;
+  let ytLink = '';
+  document.querySelectorAll('#styles button.chip').forEach(chip => {
     chip.addEventListener('click', () => {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('#styles button.chip').forEach(c => c.classList.remove('active'));
       chip.classList.add('active');
       selectedStyle = chip.dataset.style;
     });
   });
 
+  function addMe(text) {
+    document.getElementById('welcome').style.display = 'none';
+    const d = document.createElement('div');
+    d.className = 'msg me'; d.textContent = text;
+    document.getElementById('chat').appendChild(d);
+    d.scrollIntoView({ behavior:'smooth' });
+  }
+  function addBot(html) {
+    const d = document.createElement('div');
+    d.className = 'msg bot';
+    d.innerHTML = '<div class="avatar">N</div><div>' + html + '</div>';
+    document.getElementById('chat').appendChild(d);
+    d.scrollIntoView({ behavior:'smooth' });
+  }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
   function splitScenes(story, maxScenes) {
     let parts = story.split(/(?<=[.!?।])\s+|\n+/).map(s => s.trim()).filter(Boolean);
-    if (parts.length === 0) return [];
     if (parts.length <= maxScenes) return parts;
-    const scenes = [];
-    const per = Math.ceil(parts.length / maxScenes);
+    const scenes = [], per = Math.ceil(parts.length / maxScenes);
     for (let i = 0; i < parts.length; i += per) scenes.push(parts.slice(i, i + per).join(' '));
     return scenes;
   }
 
-  function makeScenes() {
-    const story = document.getElementById('story').value.trim();
-    const character = document.getElementById('character').value.trim() || 'main character';
-    const yt = document.getElementById('yt').value.trim();
-    const minutes = parseInt(document.getElementById('duration').value, 10);
-    const clipsNeeded = minutes * 6; // ~10 second per clip
-    const result = document.getElementById('result');
-    if (!story) {
-      result.style.display = 'block';
-      result.innerHTML = '<div class="summary">Pehle upar apni story likho, phir "Scenes banao" dabao. 😊</div>';
-      return;
-    }
-    const scenes = splitScenes(story, Math.min(clipsNeeded, 12));
-    let html = '<div class="summary">✅ <b>' + minutes + ' minute</b> ki video ke liye lagbhag <b>' + clipsNeeded +
-      ' clips</b> lagenge (har clip ~10 second). Neeche tumhari story ke <b>' + scenes.length + ' scenes</b> ready hain' +
-      (yt ? ' — YouTube link ka style in prompts me milega (exact copy nahi, style-inspired)' : '') + '.</div>';
-    scenes.forEach((scene, i) => {
-      html += '<div class="scene"><b>Scene ' + (i + 1) + ':</b> ' + scene +
-        '<br><span style="color:#9aa3c7">Prompt: ' + character + ', ' + scene + ' — ' + selectedStyle +
-        ', same character in every scene, no text on screen.</span></div>';
-    });
-    html += '<p class="note">Agle step me ye scenes video engine ko jayenge, har scene ka clip banega, phir sab judkar ek video banegi.</p>';
-    result.innerHTML = html;
-    result.style.display = 'block';
-    result.scrollIntoView({ behavior: 'smooth' });
-  }
-  function addMsg(text, who) {
-    const chat = document.getElementById('chat');
-    const div = document.createElement('div');
-    div.className = 'msg ' + who;
-    div.textContent = text;
-    chat.appendChild(div);
-    div.scrollIntoView({ behavior: 'smooth' });
-  }
-  function botReply(text) {
+  function reply(text) {
     const t = text.toLowerCase();
     if (t.includes('youtube.com') || t.includes('youtu.be')) {
-      document.getElementById('yt').value = text.trim();
-      return 'Link mil gaya! 👍 Main is video ke style jaisi original video banaunga — hubahu copy nahi, style waisa hi lagega. Ab apni story bhej do.';
+      ytLink = text.trim();
+      addBot('Link mil gaya! 👍 Main is video ke <b>style jaisi</b> original video banaunga — hubahu copy nahi, style waisa hi lagega. Ab apni story bhej do.');
+      return;
     }
-    if (t.includes('namaste') || t.includes('hello') || t.includes('hi') || t.includes('hey'))
-      return 'Namaste niko! 😊 Batao, aaj kis story ki video banani hai?';
+    if (/^(namaste|hello|hi|hey)\b/.test(t)) {
+      addBot('Namaste niko! 😊 Batao, aaj kis story ki video banani hai?');
+      return;
+    }
     if (t.includes('video banao') || t.includes('story') || text.length > 40) {
-      document.getElementById('story').value = text;
-      setTimeout(makeScenes, 400);
-      return 'Story mil gayi! Main use scenes me tod raha hoon, neeche dekho. 🎬 Style aur duration neeche form se badal sakte ho.';
+      const minutes = parseInt(document.getElementById('duration').value, 10);
+      const clips = minutes * 6;
+      const scenes = splitScenes(text.replace(/,?\s*(iski|is ki)?\s*video banao\.?$/i,''), Math.min(clips, 12));
+      let html = 'Story mil gayi! 🎬 <b>' + minutes + ' minute</b> ki video ke liye lagbhag <b>' + clips + ' clips</b> lagenge. Tumhare <b>' + scenes.length + ' scenes</b> ready hain' +
+        (ytLink ? ' — YouTube link ka style inme milega' : '') + ':';
+      scenes.forEach((scene, i) => {
+        html += '<div class="scene"><b>Scene ' + (i+1) + ':</b> ' + esc(scene) +
+          '<br><span class="prompt">Prompt: ' + esc(scene) + ' — ' + esc(selectedStyle) + ', same character in every scene, no text on screen.</span></div>';
+      });
+      html += '<br>Video engine connect hote hi ye scenes asli video ban jayenge.';
+      addBot(html);
+      return;
     }
-    if (t.includes('minute')) return 'Theek hai, duration neeche form se chun lo — 1 minute se 20 minute tak. Yaad rakhna, lambi video matlab zyada clips aur zyada time.';
-    if (t.includes('3d')) return '3D Animation style chun liya hai, neeche form me bhi wahi selected hai. Ab story bhej do!';
-    return 'Samajh gaya! Apni story bhej do, main uske scenes bana dunga. Chaaho toh YouTube link bhi bhej sakte ho style ke liye.';
+    addBot('Samajh gaya! Apni story bhej do, main uske scenes bana dunga. Chaaho toh YouTube link bhi bhej sakte ho style ke liye, aur neeche se style aur duration chun sakte ho.');
   }
-  function sendChat() {
-    const input = document.getElementById('chatInput');
+
+  function send() {
+    const input = document.getElementById('input');
     const text = input.value.trim();
     if (!text) return;
-    addMsg(text, 'me');
+    addMe(text);
     input.value = '';
-    setTimeout(() => addMsg(botReply(text), 'bot'), 350);
+    setTimeout(() => reply(text), 400);
+  }
+  function quick(btn) {
+    const text = btn.textContent.replace(/^[^\w]+/, '').trim();
+    addMe(text);
+    setTimeout(() => reply(text), 400);
+  }
+  function newChat() {
+    document.getElementById('chat').innerHTML = '';
+    document.getElementById('welcome').style.display = 'block';
+    ytLink = '';
   }
 </script>
 </body>
