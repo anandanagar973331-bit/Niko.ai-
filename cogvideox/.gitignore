@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Model weights / caches — NEVER commit these.
+# The Space downloads the model from Hugging Face at build/startup time.
+*.safetensors
+*.bin
+*.pt
+*.pth
+.cache/
+huggingface/
+
+# Generated videos
+*.mp4
+outputs/
+
+# Secrets — never commit tokens or passwords
+.env
+*.env
+.env.*

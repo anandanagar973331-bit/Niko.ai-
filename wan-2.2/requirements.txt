@@ -1,0 +1,15 @@
+# Hugging Face Spaces (Gradio + ZeroGPU) provides and manages these itself,
+# so do NOT pin them here: gradio, spaces, torch, huggingface_hub.
+# Pinning them can break the ZeroGPU runtime.
+#
+# Versions below are a known-compatible set for Wan2.2 TI2V-5B in Diffusers.
+
+diffusers==0.39.0
+transformers==5.15.0
+accelerate==1.14.0
+safetensors>=0.4.5
+sentencepiece>=0.2.0,<0.3
+ftfy==6.3.1
+imageio==2.37.4
+imageio-ffmpeg==0.6.0
+Pillow>=10.0,<13.0
