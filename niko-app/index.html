@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Niko — AI Video App (Prototype)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0f1220; color: #eef0ff; min-height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 16px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #262b45; position: sticky; top: 0; background: #0f1220; }
+  .logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg,#7c5cff,#00c2ff); display:flex; align-items:center; justify-content:center; font-size: 22px; font-weight: 800; color:#fff; }
+  header h1 { font-size: 20px; }
+  header p { font-size: 12px; color: #9aa3c7; }
+  main { flex: 1; max-width: 760px; width: 100%; margin: 0 auto; padding: 20px 16px 40px; }
+  .bubble { background: #1a1f38; border: 1px solid #262b45; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; line-height: 1.55; font-size: 15px; }
+  .bubble b { color: #b9a7ff; }
+  label { display:block; font-size: 13px; color:#9aa3c7; margin: 16px 0 6px; }
+  textarea, input, select { width: 100%; background:#141830; border:1px solid #2c3260; color:#eef0ff; border-radius: 12px; padding: 12px; font-size: 15px; outline:none; }
+  textarea:focus, input:focus, select:focus { border-color:#7c5cff; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { padding: 8px 14px; border-radius: 999px; border:1px solid #2c3260; background:#141830; color:#cfd6ff; cursor:pointer; font-size:14px; }
+  .chip.active { background: linear-gradient(135deg,#7c5cff,#00c2ff); color:#fff; border-color: transparent; font-weight:600; }
+  button.cta { margin-top: 22px; width:100%; padding: 15px; border:none; border-radius: 14px; background: linear-gradient(135deg,#7c5cff,#00c2ff); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .note { font-size:12.5px; color:#8b93b8; margin-top:12px; line-height:1.5; }
+  #result { margin-top: 24px; display:none; }
+  .scene { background:#1a1f38; border:1px solid #262b45; border-left:4px solid #7c5cff; border-radius:12px; padding:12px 14px; margin-bottom:10px; font-size:14px; line-height:1.55; }
+  .scene b { color:#7fd8ff; }
+  .summary { background:#14261e; border:1px solid #1f4d38; border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.6; margin-bottom:14px; }
+  #chat { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+  .msg { max-width:85%; padding:11px 14px; border-radius:16px; font-size:15px; line-height:1.5; white-space:pre-wrap; }
+  .msg.bot { background:#1a1f38; border:1px solid #262b45; align-self:flex-start; border-bottom-left-radius:4px; }
+  .msg.me { background:linear-gradient(135deg,#7c5cff,#00c2ff); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  .chatrow { display:flex; gap:8px; }
+  .chatrow input { flex:1; }
+  .chatrow button { padding:0 20px; border:none; border-radius:12px; background:linear-gradient(135deg,#7c5cff,#00c2ff); color:#fff; font-weight:700; cursor:pointer; font-size:15px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">N</div>
+  <div>
+    <h1>Niko</h1>
+    <p>Story do, 3D animated video banao — prototype</p>
+  </div>
+</header>
+<main>
+  <div id="chat">
+    <div class="msg bot">Namaste! Main Niko hoon. 😊 Mujhse chat karo — apni story batao, ya YouTube link bhej kar bolo kis style me video chahiye. Sirf story ya voice-over tumhara kaam hai, baaki mera.</div>
+  </div>
+  <div class="chatrow">
+    <input id="chatInput" placeholder="Yahan likho... jaise: ek ladka takatwar ho jata hai, iski video banao" onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()">Bhejo</button>
+  </div>
+  <p class="note">Neeche form se bhi story, character, style aur duration chun sakte ho.</p>
+
+  <label>1. Tumhari story</label>
+  <textarea id="story" rows="4" placeholder="Jaise: Ek ladka subah uthte hi bahut takatwar ho jata hai. Wo bhaari patthar aaram se utha leta hai. Gaon wale hairaan reh jate hain. Phir wo apni takat se sabki madad karta hai."></textarea>
+
+  <label>2. Main character kaisa dikhe?</label>
+  <input id="character" placeholder="Jaise: 10 saal ka ladka, neeli t-shirt, kaale baal">
+
+  <label>3. Video ka style</label>
+  <div class="chips" id="styles">
+    <button class="chip active" data-style="3D animated, Pixar-style lighting, expressive characters, smooth camera movement">🎬 3D Animation</button>
+    <button class="chip" data-style="colorful 2D cartoon, kids story style, bright colors">🧸 Cartoon</button>
+    <button class="chip" data-style="anime style, vibrant colors, dramatic expressions">🌸 Anime</button>
+    <button class="chip" data-style="cinematic film look, dramatic lighting, slow camera moves">🎥 Cinematic</button>
+    <button class="chip" data-style="dark horror mood, fog, suspenseful lighting">👻 Horror</button>
+    <button class="chip" data-style="funny comedy style, exaggerated expressions, bright daylight">😂 Comedy</button>
+  </div>
+
+  <label>4. YouTube link (optional — style samajhne ke liye)</label>
+  <input id="yt" placeholder="https://youtube.com/watch?v=...">
+
+  <label>5. Video kitni lambi ho?</label>
+  <select id="duration">
+    <option value="1" selected>1 minute (shuruaat ke liye best)</option>
+    <option value="2">2 minute</option>
+    <option value="5">5 minute</option>
+    <option value="10">10 minute</option>
+    <option value="20">20 minute</option>
+  </select>
+
+  <button class="cta" onclick="makeScenes()">🎬 Scenes banao</button>
+  <p class="note">Ye abhi design prototype hai — story ko scenes me todna aur clip ka hisaab yahin chal raha hai. Asli video banane wala engine (cloud GPU / Gemini API) agle step me connect hoga. Kisi channel/video ki hubahu copy nahi banegi; tumhari original story us style se inspired lagegi.</p>
+
+  <div id="result"></div>
+</main>
+<script>
+  let selectedStyle = document.querySelector('.chip.active').dataset.style;
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedStyle = chip.dataset.style;
+    });
+  });
+
+  function splitScenes(story, maxScenes) {
+    let parts = story.split(/(?<=[.!?।])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+    if (parts.length === 0) return [];
+    if (parts.length <= maxScenes) return parts;
+    const scenes = [];
+    const per = Math.ceil(parts.length / maxScenes);
+    for (let i = 0; i < parts.length; i += per) scenes.push(parts.slice(i, i + per).join(' '));
+    return scenes;
+  }
+
+  function makeScenes() {
+    const story = document.getElementById('story').value.trim();
+    const character = document.getElementById('character').value.trim() || 'main character';
+    const yt = document.getElementById('yt').value.trim();
+    const minutes = parseInt(document.getElementById('duration').value, 10);
+    const clipsNeeded = minutes * 6; // ~10 second per clip
+    const result = document.getElementById('result');
+    if (!story) {
+      result.style.display = 'block';
+      result.innerHTML = '<div class="summary">Pehle upar apni story likho, phir "Scenes banao" dabao. 😊</div>';
+      return;
+    }
+    const scenes = splitScenes(story, Math.min(clipsNeeded, 12));
+    let html = '<div class="summary">✅ <b>' + minutes + ' minute</b> ki video ke liye lagbhag <b>' + clipsNeeded +
+      ' clips</b> lagenge (har clip ~10 second). Neeche tumhari story ke <b>' + scenes.length + ' scenes</b> ready hain' +
+      (yt ? ' — YouTube link ka style in prompts me milega (exact copy nahi, style-inspired)' : '') + '.</div>';
+    scenes.forEach((scene, i) => {
+      html += '<div class="scene"><b>Scene ' + (i + 1) + ':</b> ' + scene +
+        '<br><span style="color:#9aa3c7">Prompt: ' + character + ', ' + scene + ' — ' + selectedStyle +
+        ', same character in every scene, no text on screen.</span></div>';
+    });
+    html += '<p class="note">Agle step me ye scenes video engine ko jayenge, har scene ka clip banega, phir sab judkar ek video banegi.</p>';
+    result.innerHTML = html;
+    result.style.display = 'block';
+    result.scrollIntoView({ behavior: 'smooth' });
+  }
+  function addMsg(text, who) {
+    const chat = document.getElementById('chat');
+    const div = document.createElement('div');
+    div.className = 'msg ' + who;
+    div.textContent = text;
+    chat.appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth' });
+  }
+  function botReply(text) {
+    const t = text.toLowerCase();
+    if (t.includes('youtube.com') || t.includes('youtu.be')) {
+      document.getElementById('yt').value = text.trim();
+      return 'Link mil gaya! 👍 Main is video ke style jaisi original video banaunga — hubahu copy nahi, style waisa hi lagega. Ab apni story bhej do.';
+    }
+    if (t.includes('namaste') || t.includes('hello') || t.includes('hi') || t.includes('hey'))
+      return 'Namaste niko! 😊 Batao, aaj kis story ki video banani hai?';
+    if (t.includes('video banao') || t.includes('story') || text.length > 40) {
+      document.getElementById('story').value = text;
+      setTimeout(makeScenes, 400);
+      return 'Story mil gayi! Main use scenes me tod raha hoon, neeche dekho. 🎬 Style aur duration neeche form se badal sakte ho.';
+    }
+    if (t.includes('minute')) return 'Theek hai, duration neeche form se chun lo — 1 minute se 20 minute tak. Yaad rakhna, lambi video matlab zyada clips aur zyada time.';
+    if (t.includes('3d')) return '3D Animation style chun liya hai, neeche form me bhi wahi selected hai. Ab story bhej do!';
+    return 'Samajh gaya! Apni story bhej do, main uske scenes bana dunga. Chaaho toh YouTube link bhi bhej sakte ho style ke liye.';
+  }
+  function sendChat() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    addMsg(text, 'me');
+    input.value = '';
+    setTimeout(() => addMsg(botReply(text), 'bot'), 350);
+  }
+</script>
+</body>
+</html>
